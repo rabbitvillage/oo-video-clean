@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>管理端版面提案：影片</title>
+<style>
+  /* 版面提案圖：管理端「影片」畫面。沿用網站的顏色、字級、圓角與半透明。 */
+  :root {
+    --bg: #0b0b0c; --ink: rgba(255,255,255,.92); --ink-2: rgba(255,255,255,.56); --ink-3: rgba(255,255,255,.45); --ink-4: rgba(255,255,255,.2);
+    --fill: rgba(255,255,255,.08); --fill-2: rgba(255,255,255,.13); --line: rgba(255,255,255,.07);
+    --t-title: 22px; --t-brand: 17px; --t-body: 15px; --t-small: 13px;
+    --r-box: 8px; --r-ctl: 6px; --r-sm: 4px; --edge: 24px; --side-w: 232px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Helvetica Neue", "Noto Sans TC", sans-serif;
+    --on: #30d158;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1440px; height: 900px; overflow: hidden; background: var(--bg); color: var(--ink); font: 400 var(--t-body)/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+  .panel { background: rgba(24,24,26,.58); backdrop-filter: blur(40px) saturate(150%); border-radius: var(--r-box); }
+
+  /* 側欄 */
+  .side { position: fixed; left: var(--edge); top: var(--edge); bottom: var(--edge); width: var(--side-w); padding: 20px 12px; display: flex; flex-direction: column; background: rgba(255,255,255,.04); }
+  .brand { font-size: var(--t-brand); font-weight: 600; padding: 4px 12px 2px; }
+  .brand small { display: block; font-size: var(--t-small); font-weight: 400; color: var(--ink-3); margin-top: 2px; }
+  .nav { margin-top: 22px; display: grid; gap: 2px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--r-ctl); color: var(--ink-2); text-decoration: none; }
+  .nav a.on { background: var(--fill); color: var(--ink); }
+  .nav a .n { margin-left: auto; font-size: var(--t-small); color: var(--ink-3); }
+  .ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .side__foot { margin-top: auto; display: grid; gap: 2px; }
+  .side__foot a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: var(--ink-2); text-decoration: none; border-radius: var(--r-ctl); }
+  .avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--fill-2); display: grid; place-items: center; font-size: 12px; color: var(--ink); }
+
+  /* 主要區域 */
+  .main { position: absolute; left: calc(var(--edge) + var(--side-w) + 40px); top: 0; right: 492px; bottom: 0; padding: 36px 0 0; }
+  .head { display: flex; align-items: flex-end; gap: 16px; }
+  .head h1 { font-size: var(--t-title); font-weight: 600; letter-spacing: -.01em; }
+  .head .note { color: var(--ink-3); font-size: var(--t-small); padding-bottom: 3px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r-ctl); background: var(--fill); color: var(--ink); font: inherit; border: 0; }
+  .btn--primary { background: #fff; color: #000; font-weight: 600; }
+  .head .btn { margin-left: auto; }
+  .tools { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+  .search { flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--r-ctl); background: var(--fill); color: var(--ink-3); }
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--r-ctl); background: var(--fill); }
+  .seg span { padding: 5px 12px; border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--t-small); white-space: nowrap; }
+  .seg span.on { background: var(--fill-2); color: var(--ink); }
+  .seg b { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+
+  .list { margin-top: 18px; }
+  .row { display: grid; grid-template-columns: 112px 1fr 150px 74px; align-items: center; gap: 18px; padding: 10px 12px; border-radius: var(--r-box); }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row.sel { background: var(--fill); border-top-color: transparent; }
+  .row.sel + .row { border-top-color: transparent; }
+  .thumb { width: 112px; height: 63px; border-radius: var(--r-sm); background: #222 center/cover; position: relative; overflow: hidden; }
+  .thumb .logo { position: absolute; left: 6px; bottom: 5px; max-width: 60%; max-height: 50%; }
+  .title { font-weight: 500; line-height: 1.35; }
+  .meta { font-size: var(--t-small); color: var(--ink-3); margin-top: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chip { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--fill); color: var(--ink-2); }
+  .state { font-size: var(--t-small); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--on); }
+  .dot.draft { background: #ffd60a; }
+  .switch { justify-self: end; width: 40px; height: 24px; border-radius: 99px; background: var(--on); position: relative; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 18px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .switch.off { background: var(--fill-2); }
+  .switch.off::after { left: 2px; }
+
+  /* 右邊：編輯面板 */
+  .edit { position: fixed; right: var(--edge); top: var(--edge); bottom: var(--edge); width: 444px; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .edit__cover { height: 186px; background: url("../待放進PikPak的video資料夾/banner.jpg") 62% 30%/cover; position: relative; flex: none; }
+  .edit__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20,20,22,.95) 0%, rgba(20,20,22,.4) 45%, rgba(20,20,22,0) 75%), linear-gradient(90deg, rgba(20,20,22,.7) 0%, rgba(20,20,22,0) 60%); }
+  .edit__cover img { position: absolute; left: 20px; bottom: 16px; height: 74px; z-index: 1; filter: drop-shadow(0 4px 18px rgba(0,0,0,.5)); }
+  .edit__close { position: absolute; right: 12px; top: 12px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; color: var(--ink); }
+  .edit__body { padding: 18px 20px 0; overflow: hidden; flex: 1; }
+  .field + .field { margin-top: 16px; }
+  .label { font-size: var(--t-small); color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .label i { font-style: normal; color: var(--ink-4); }
+  .input { height: 36px; padding: 0 12px; border-radius: var(--r-ctl); background: var(--fill); display: flex; align-items: center; color: var(--ink); }
+  .input.ph { color: var(--ink-3); }
+  .area { height: 66px; padding: 9px 12px; border-radius: var(--r-ctl); background: var(--fill); color: var(--ink-3); font-size: var(--t-small); line-height: 1.6; }
+  .grid3 { display: grid; grid-template-columns: 1fr 64px 64px; gap: 8px; }
+  .seg--full { display: flex; }
+  .seg--full span { flex: 1; text-align: center; padding: 6px 0; font-size: var(--t-body); }
+  .chips--edit .chip { font-size: var(--t-small); padding: 3px 10px; background: var(--fill-2); color: var(--ink); }
+  .chip--add { background: transparent !important; color: var(--ink-3) !important; border: 1px dashed var(--ink-4); }
+  .edit__foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .edit__foot .state { margin-right: auto; }
+</style>
+</head>
+<body>
+  <aside class="side panel">
+    <div class="brand">OO影視站<small>管理</small></div>
+    <nav class="nav">
+      <a class="on" href="#"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>影片<span class="n">19</span></a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="6" rx="1.5"/><rect x="13" y="14" width="8" height="6" rx="1.5"/></svg>版位</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>從 PikPak 匯入</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.5 12.5 19 4 12.5Z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg>標籤與系列</a>
+      <a href="#"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/></svg>會員</a>
+    </nav>
+    <div class="side__foot">
+      <a href="#"><svg class="ic" viewBox="0 0 24 24"><path d="M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4M14 4h6v6M20 4l-9 9"/></svg>回到網站</a>
+      <a href="#"><span class="avatar">管</span>管理員</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="head">
+      <h1>影片</h1>
+      <span class="note">19 支 · 已上架 18 · 草稿 1</span>
+      <button class="btn btn--primary"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>從 PikPak 匯入</button>
+    </div>
+    <div class="tools">
+      <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>搜尋片名、系列或標籤</div>
+      <div class="seg"><span class="on">全部<b>19</b></span><span>已上架<b>18</b></span><span>草稿<b>1</b></span><span>已下架<b>0</b></span></div>
+    </div>
+
+    <div class="list">
+      <div class="row sel">
+        <div class="thumb" style="background-image:url('../待放進PikPak的video資料夾/banner.jpg');background-position:62% 30%"><img class="logo" src="../待放進PikPak的video資料夾/logo.webp" alt=""></div>
+        <div><div class="title">生徒会にも穴はある！</div><div class="meta">第 1 季 · 第 1 集 · 23:40 · 1080p</div><div class="chips"><span class="chip">動畫</span></div></div>
+        <div class="state"><span class="dot draft"></span>草稿 · 剛匯入</div>
+        <div class="switch off"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background-image:url('../site/media/v01.webp')"></div>
+        <div><div class="title">清晨的漁港，一個人的散步</div><div class="meta">海邊日記 · 第 3 集 · 12:40 · 4K</div><div class="chips"><span class="chip">海邊</span><span class="chip">漁港</span><span class="chip">清晨</span></div></div>
+        <div class="state"><span class="dot"></span>已上架 · 主打第 2 位</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background-image:url('../site/media/v04.webp')"></div>
+        <div><div class="title">山上的雲海，等了三小時</div><div class="meta">山與遠方 · 第 4 集 · 18:05 · 4K</div><div class="chips"><span class="chip">山上</span><span class="chip">清晨</span></div></div>
+        <div class="state"><span class="dot"></span>已上架 · 主打第 1 位</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background-image:url('../site/media/v05.webp')"></div>
+        <div><div class="title">第一次看到下雪</div><div class="meta">山與遠方 · 第 3 集 · 06:12 · 4K</div><div class="chips"><span class="chip">山上</span><span class="chip">冬</span></div></div>
+        <div class="state"><span class="dot"></span>已上架 · 主打第 3 位</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background:linear-gradient(160deg,#1d2b45,#0d1220 60%,#3a2a4a)"></div>
+        <div><div class="title">城市夜騎，一路綠燈</div><div class="meta">城市夜行 · 第 4 集 · 09:30 · 4K</div><div class="chips"><span class="chip">城市</span><span class="chip">夜晚</span></div></div>
+        <div class="state"><span class="dot"></span>已上架</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background:linear-gradient(160deg,#2a2236,#121018 60%,#4b3326)"></div>
+        <div><div class="title">凌晨三點的便利商店</div><div class="meta">城市夜行 · 第 3 集 · 04:48 · 1080p</div><div class="chips"><span class="chip">便利商店</span><span class="chip">深夜</span></div></div>
+        <div class="state"><span class="dot"></span>已上架</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background:linear-gradient(160deg,#25313a,#11171c 60%,#2f3a33)"></div>
+        <div><div class="title">雨聲與窗：30 分鐘白噪音</div><div class="meta">城市夜行 · 第 2 集 · 30:00 · 1080p</div><div class="chips"><span class="chip">家裡</span><span class="chip">夜晚</span></div></div>
+        <div class="state"><span class="dot"></span>已上架</div>
+        <div class="switch"></div>
+      </div>
+      <div class="row">
+        <div class="thumb" style="background:linear-gradient(160deg,#3a2f22,#16120d 60%,#2d2a20)"></div>
+        <div><div class="title">下雨天的咖啡店角落</div><div class="meta">窗邊小事 · 第 6 集 · 08:20 · 4K</div><div class="chips"><span class="chip">咖啡店</span><span class="chip">白天</span></div></div>
+        <div class="state"><span class="dot"></span>已上架</div>
+        <div class="switch"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="edit panel">
+    <div class="edit__cover"><img src="../待放進PikPak的video資料夾/logo.webp" alt=""><span class="edit__close"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+    <div class="edit__body">
+      <div class="field">
+        <div class="label">形態</div>
+        <div class="seg seg--full"><span>單支影片</span><span class="on">系列中的一集</span></div>
+      </div>
+      <div class="field">
+        <div class="label">系列 · 季 · 集</div>
+        <div class="grid3"><div class="input">生徒会にも穴はある！</div><div class="input">1</div><div class="input">1</div></div>
+      </div>
+      <div class="field">
+        <div class="label">這一集的名字<i>選填</i></div>
+        <div class="input ph">沒填時只顯示「第 1 季 · 第 1 集」</div>
+      </div>
+      <div class="field">
+        <div class="label">說明文案<i>選填，沒填就不顯示這一段</i></div>
+        <div class="area">寫給觀眾看的介紹……</div>
+      </div>
+      <div class="field">
+        <div class="label">標籤</div>
+        <div class="chips chips--edit"><span class="chip">動畫</span><span class="chip chip--add">＋ 新增標籤</span></div>
+      </div>
+      <div class="field">
+        <div class="label">圖片<i>來自 PikPak 影片旁邊的檔案</i></div>
+        <div class="meta" style="margin:0">logo、橫幅：已找到 · 這一集的縮圖：還沒有（放「影片檔名-thumb.jpg」）</div>
+      </div>
+    </div>
+    <div class="edit__foot">
+      <div class="state"><span class="switch off" style="width:40px"></span>上架</div>
+      <button class="btn">預覽播放頁</button>
+      <button class="btn btn--primary">儲存</button>
+    </div>
+  </aside>
+</body>
+</html>

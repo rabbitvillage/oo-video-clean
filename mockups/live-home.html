@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant" class="is-member">
+<head>
+  <meta charset="utf-8">
+  <title>直播版面提案：首頁（直播中）</title>
+  <!-- 佈局範例：直接套用網站現有的樣式，只在下面補上「直播」這一塊需要的新樣式。
+       不是正式網站的檔案，不會被上架。輸出成圖：mockups/render.sh live-home.html <輸出檔> 1440 1620 2 -->
+  <link rel="stylesheet" href="../site/css/glass.css">
+  <link rel="stylesheet" href="../site/css/home.css">
+  <style>
+    /* ---------- 只為了輸出成一張長圖做的調整（不是提案的一部分） ---------- */
+    html, body { width: 1440px; }
+    body { position: relative; }
+    .side { position: absolute; bottom: auto; height: 852px; }   /* 側欄在真正的網站是固定在畫面上的；這裡畫出「一打開」的位置 */
+    .side-toggle { position: absolute; }
+    .hero { height: 684px; }                                      /* 畫面高 900px 時，輪播的實際高度 */
+    .fold { position: absolute; left: 0; right: 0; top: 900px; z-index: 90; border-top: 1px dashed rgba(255, 255, 255, .4); pointer-events: none; }
+    .fold span { position: absolute; right: 48px; top: -13px; padding: 2px 10px; border-radius: 4px; background: #0b0b0c; font-size: 13px; color: rgba(255, 255, 255, .7); }
+
+    /* ---------- 提案：直播區塊（有直播時才出現，排在輪播上面） ---------- */
+    .live { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.7fr); gap: 48px; align-items: end; padding: var(--edge) var(--pad) 0 var(--content-left); margin-bottom: 48px; }
+    .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff453a; }
+    .live__kicker { display: flex; align-items: center; gap: 8px; font-size: var(--t-small); color: var(--ink); }
+    .live__title { font-size: var(--t-hero); line-height: 1.2; margin: 8px 0 12px; text-wrap: balance; }
+    .live__desc { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .live__meta { margin-top: 12px; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .live__text .btn { margin-top: 24px; }
+    .live__stage { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--r-box); overflow: hidden; background: #161618; }
+    .live__stage img { width: 100%; height: 100%; object-fit: cover; }
+    /* 側欄的「直播」：排在分類的最上面；直播中時右邊亮一個紅點 */
+    .nav__item .live-dot { margin-left: auto; }
+    /* 輪播上面多了一塊之後，圖的上緣從頁面底色慢慢浮出來，不留一條硬邊 */
+    .hero__fade { position: absolute; left: 0; right: 0; top: 0; height: 180px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, rgba(11, 11, 12, .72) 34%, rgba(11, 11, 12, .3) 68%, rgba(11, 11, 12, 0) 100%); }
+  </style>
+</head>
+<body data-page="home">
+  <button class="side-toggle" type="button" aria-label="收合選單"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M9.5 4.5v15"></path></svg></button>
+
+  <aside class="side panel" id="side">
+    <a class="brand" href="#">OO影視站</a>
+    <nav class="nav" aria-label="主選單">
+      <span class="nav__ink" style="--y: 0px; height: 36px; --on: 1;"></span>
+      <a class="nav__item is-on" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>首頁</a>
+      <a class="nav__item" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.6"></rect><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"></path></svg>影片</a>
+      <div class="nav__label">分類</div>
+      <a class="nav__item" href="#">直播<i class="live-dot" aria-label="直播中"></i></a>
+      <a class="nav__item" href="#">動畫</a>
+      <a class="nav__item" href="#">短片</a>
+      <a class="nav__item" href="#">電影</a>
+      <a class="nav__item" href="#">其他</a>
+    </nav>
+    <div class="side__foot">
+      <button class="nav__item"><span class="avatar">會</span>會員名稱</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <main id="app">
+
+      <!-- 新增的一塊：直播。文字靠左，和下面所有內容對齊同一條左邊線；直播畫面在右邊 -->
+      <section class="live" id="live" aria-label="直播">
+        <div class="live__text">
+          <div class="live__kicker"><i class="live-dot"></i>直播中</div>
+          <h1 class="live__title">直播節目名稱</h1>
+          <p class="live__desc">節目說明放在這裡，最多兩行。沒有填就不顯示這一段。</p>
+          <div class="live__meta">312 人正在觀看 · 已開播 18 分鐘</div>
+          <a class="btn btn--primary" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"></path></svg>進入直播</a>
+        </div>
+        <a class="live__stage" href="#" aria-label="進入直播"><img src="../site/media/v01.webp" alt=""></a>
+      </section>
+
+      <!-- 原本的輪播：內容不變，只是往下移 -->
+      <section class="hero" id="top" aria-label="主打影片">
+        <img class="hero__img is-on" src="../site/media/v04.webp" alt="" style="translate: 0%;">
+        <div class="hero__fade"></div>
+        <div class="hero__text">
+          <div class="hero__kicker">山與遠方 · 第 4 集</div>
+          <h1 class="hero__title">山上的雲海，<br>等了三小時</h1>
+          <div class="hero__meta">18:05 · 4K</div>
+          <a class="btn btn--primary" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"></path></svg>開始觀看</a>
+        </div>
+        <div class="hero__dots" style="--i: 0;"><button class="hero__dot"></button><button class="hero__dot"></button><button class="hero__dot"></button></div>
+      </section>
+
+      <!-- 原本的影片區：不變 -->
+      <section class="sec" id="videos">
+        <div class="find">
+          <div class="find__head"><h2>影片</h2></div>
+          <div class="find__bar">
+            <div class="find__field">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input type="text" placeholder="搜尋片名或標籤" aria-label="搜尋片名或標籤">
+            </div>
+            <div class="find__tools">
+              <button class="find__toggle"><span>最新上架</span><svg class="ic ic--chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button class="find__toggle">標籤<svg class="ic ic--chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="grid">
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v05.webp" alt=""></div><h3 class="card__title">第一次看到下雪</h3><p class="card__meta">12:40 · 4K</p></a>
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v01.webp" alt=""></div><h3 class="card__title">清晨的漁港，一個人的散步</h3><p class="card__meta">09:12 · 1080p</p></a>
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v04.webp" alt=""></div><h3 class="card__title">山上的雲海，等了三小時</h3><p class="card__meta">18:05 · 4K</p></a>
+        </div>
+      </section>
+
+    </main>
+    <footer class="foot"><span>© 2026 OO影視站</span></footer>
+  </div>
+
+  <div class="fold"><span>↑ 打開首頁第一眼看到的範圍（1440 × 900）</span></div>
+</body>
+</html>

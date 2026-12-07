@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>動畫行事曆圖片模板</title>
+<link rel="stylesheet" href="calendar.css">
+</head>
+<body>
+<main class="poster" id="poster">
+
+  <!-- 背景裝飾 -->
+  <div class="bg">
+    <div class="bg__dots"></div>
+    <div class="bg__band"></div>
+    <div class="bg__word" id="bgWord"></div>
+    <div class="bg__ring"></div>
+    <div class="bg__circle"></div>
+  </div>
+
+  <!-- 標題區 -->
+  <header class="head">
+    <div class="head__row">
+      <div class="head__month">
+        <span class="head__num" id="monthNum"></span>
+        <span class="head__yue" data-t="月">月</span>
+      </div>
+      <div class="head__title">
+        <p class="head__cap"><i></i><span id="caption"></span></p>
+        <h1 class="head__h1"><span id="title"></span></h1>
+        <p class="head__sub" id="sub"><b id="year"></b><span id="monthEn"></span><em id="season"></em></p>
+      </div>
+    </div>
+    <aside class="legend" id="legendBox">
+      <p class="legend__cap">LEGEND</p>
+      <div class="legend__grid" id="legend"></div>
+    </aside>
+  </header>
+
+  <!-- 日曆板 -->
+  <section class="board" id="board">
+    <div class="board__strip"></div>
+    <div class="board__week" id="week"></div>
+    <div class="board__days" id="days"></div>
+  </section>
+
+  <!-- 本月注目 -->
+  <section class="picks" id="picks">
+    <h2 class="picks__head"><em data-t="Pick up!">Pick up!</em><b>本月注目</b></h2>
+    <div id="pickList"></div>
+  </section>
+
+  <!-- 頁尾 -->
+  <footer class="foot">
+    <i id="footIcon"></i><b id="handle"></b><span id="note"></span>
+  </footer>
+  <div class="foot__slash"></div>
+
+  <!-- 看板娘 -->
+  <img class="mascot" src="assets/mascot.png" alt="">
+  <div class="bubble" id="bubble"></div>
+
+  <!-- 最上層的小亮點 -->
+  <svg class="neon" style="left:602px;top:968px;width:66px;height:66px;transform:rotate(-8deg)" viewBox="0 0 100 100">
+    <path d="M30 20l52 30-52 30z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+  </svg>
+  <svg class="spark" style="left:688px;top:962px;width:28px;height:28px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="spark" style="left:664px;top:1046px;width:18px;height:18px" viewBox="-12 -12 24 24"><path fill="#ffd452" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="spark" style="left:1036px;top:1100px;width:24px;height:24px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="spark" style="left:330px;top:22px;width:26px;height:26px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+
+</main>
+<script src="icons.js"></script>
+<script>
+  // 換資料：網址加 ?data=檔名.js（檔案要放在同一個資料夾），沒加就用範例資料
+  (function () {
+    var f = new URLSearchParams(location.search).get('data') || 'sample-data.js';
+    if (!/^[\w.-]+\.js$/.test(f)) f = 'sample-data.js';
+    document.write('<script src="' + f + '"><\/script><script src="calendar.js"><\/script>');
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>每日上新／每週總表</title>
+<link rel="stylesheet" href="calendar.css">
+<link rel="stylesheet" href="list.css">
+</head>
+<body>
+<!--
+  用法（網址後面加參數）：
+    ?date=2026-12-06   → 這一天的「今日上新」
+    ?week=2026-12-07   → 這一天所在那一週的「本週動畫表」（週一到週日）
+    &data=檔名.js      → 換一份資料（預設 data-2026-12.js）
+-->
+<main class="poster list" id="poster">
+
+  <!-- 背景裝飾 -->
+  <div class="bg">
+    <div class="bg__dots"></div>
+    <div class="bg__band"></div>
+    <div class="bg__word" id="bgWord"></div>
+    <div class="bg__ring"></div>
+    <div class="bg__circle"></div>
+  </div>
+
+  <!-- 標題區 -->
+  <header class="lhead">
+    <p class="lhead__cap"><i></i><span id="cap"></span></p>
+    <div class="lhead__top">
+      <h1 class="lhead__h1"><span id="title"></span></h1>
+      <div class="lhead__wd" id="wd"></div>
+    </div>
+    <div class="lhead__date">
+      <span class="lhead__num" id="num"></span>
+      <span class="lhead__year"><b id="year"></b><em id="season"></em></span>
+    </div>
+  </header>
+
+  <!-- 看板娘（一般：從清單後面探頭） -->
+  <img class="mascot mascot--peek" src="assets/mascot.png" alt="">
+
+  <!-- 清單板 -->
+  <section class="sheet" id="sheet">
+    <div class="board__strip"></div>
+    <div class="stats" id="stats"></div>
+    <div id="body"></div>
+  </section>
+
+  <!-- 接下來 -->
+  <section class="next" id="next"></section>
+
+  <!-- 頁尾 -->
+  <footer class="foot">
+    <i id="footIcon"></i><b id="handle"></b><span id="note"></span>
+  </footer>
+  <div class="foot__slash"></div>
+
+  <!-- 看板娘（清單很短時：放大放右下） -->
+  <img class="mascot mascot--big" src="assets/mascot.png" alt="">
+  <div class="bubble deco-roomy" id="bubble"></div>
+
+  <!-- 小亮點 -->
+  <svg class="spark" style="left:330px;top:22px;width:26px;height:26px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="neon deco-peek" style="left:724px;top:158px;width:50px;height:50px;transform:rotate(-8deg)" viewBox="0 0 100 100"><path d="M30 20l52 30-52 30z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg>
+  <svg class="spark deco-peek" style="left:770px;top:112px;width:20px;height:20px" viewBox="-12 -12 24 24"><path fill="#ffd452" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="neon deco-roomy" style="left:602px;top:968px;width:66px;height:66px;transform:rotate(-8deg)" viewBox="0 0 100 100"><path d="M30 20l52 30-52 30z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg>
+  <svg class="spark deco-roomy" style="left:688px;top:962px;width:28px;height:28px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+  <svg class="spark deco-roomy" style="left:1036px;top:1100px;width:24px;height:24px" viewBox="-12 -12 24 24"><path fill="#fff" d="M0-12C1.2-4 4-1.2 12 0 4 1.2 1.2 4 0 12-1.2 4-4 1.2-12 0-4-1.2-1.2-4 0-12z"/></svg>
+
+</main>
+<script src="icons.js"></script>
+<script src="schedule.js"></script>
+<script>
+  (function () {
+    var f = new URLSearchParams(location.search).get('data') || 'data-2026-12.js';
+    if (!/^[\w.-]+\.js$/.test(f)) f = 'data-2026-12.js';
+    document.write('<script src="' + f + '"><\/script><script src="list.js"><\/script>');
+  })();
+</script>
+</body>
+</html>

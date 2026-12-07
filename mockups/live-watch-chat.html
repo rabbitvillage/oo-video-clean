@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant" class="is-member">
+<head>
+  <meta charset="utf-8">
+  <title>直播頁版面提案：右側加上聊天室（會員，還沒按播放）</title>
+  <!-- 佈局範例：直播頁（mockups/live-watch.html 那一版已經做進網站）右邊多一個聊天室。
+       聊天室是一塊浮在右邊的半透明面板，和左邊的側欄對稱：同樣的上下邊距、同樣的材質與圓角。
+       直接套用網站現有的樣式，只在下面補上聊天室需要的新樣式。不是正式網站的檔案，不會被上架。
+       輸出成圖：mockups/render.sh live-watch-chat.html <輸出檔> 1440 1040 2 -->
+  <link rel="stylesheet" href="../site/css/glass.css">
+  <link rel="stylesheet" href="../site/css/home.css">
+  <link rel="stylesheet" href="../site/css/watch.css">
+  <style>
+    /* ---------- 只為了輸出成一張長圖做的調整（不是提案的一部分） ---------- */
+    html, body { width: 1440px; }
+    body { position: relative; }
+    .side { position: absolute; bottom: auto; height: 852px; }
+    .side-toggle { position: absolute; }
+    .stage { max-height: none; }
+    .fold { position: absolute; left: 0; right: 0; top: 900px; z-index: 90; border-top: 1px dashed rgba(255, 255, 255, .4); pointer-events: none; }
+    .fold span { position: absolute; left: 304px; top: -13px; padding: 2px 10px; border-radius: 4px; background: #0b0b0c; font-size: 13px; color: rgba(255, 255, 255, .7); }
+    .mock-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 8px; background: rgba(20, 20, 22, .78); color: #fff; }
+    .mock-play .ic { width: 26px; height: 26px; }
+
+    /* ---------- 提案：聊天室 ---------- */
+    :root { --chat-w: 320px; }
+    /* 內容讓出右邊的位置：聊天室的寬度，加上它離畫面邊緣與離內容的距離 */
+    .watch, .sec.eps { padding-right: calc(var(--edge) + var(--chat-w) + var(--pad)); }
+    /* 面板本身：真正的網站上和側欄一樣固定在畫面上（這裡為了出圖畫在「一打開」的位置） */
+    .chat { position: absolute; right: var(--edge); top: var(--edge); width: var(--chat-w); height: 852px; z-index: 40; display: flex; flex-direction: column; padding: 16px 12px 12px; }
+    .chat__head { display: flex; align-items: baseline; gap: 10px; height: 36px; padding: 0 8px; margin-bottom: 8px; }
+    .chat__head h2 { font-size: var(--t-brand); line-height: 36px; }
+    .chat__head span { font-size: var(--t-small); color: var(--ink-3); }
+    /* 訊息：沒有泡泡、沒有外框，一則一列。新的在最下面 */
+    .chat__list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 8px 14px; }
+    .msg { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+    .msg .avatar { margin: 1px 0 0; }
+    .msg__name { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
+    .msg__name small { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 99px; background: var(--fill-2); color: var(--ink); }
+    .msg__text { margin-top: 1px; line-height: 1.5; overflow-wrap: anywhere; }
+    /* 輸入的地方：和首頁搜尋框同一種底色與圓角；送出是右邊的小按鈕（白色主要按鈕留給「觀看直播」，一個畫面只有一顆） */
+    .chat__form { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px 4px 4px 12px; border-radius: var(--r-ctl); background: var(--fill); }
+    .chat__form input { flex: 1; min-width: 0; height: 36px; background: none; border: 0; outline: 0; }
+    .chat__form input::placeholder { color: var(--ink-3); }
+    .chat__send { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); color: var(--ink-2); }
+    .chat__send .ic { width: 18px; height: 18px; }
+
+    .about__kicker--live { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  </style>
+</head>
+<body data-page="live">
+  <button class="side-toggle" type="button" aria-label="收合選單"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M9.5 4.5v15"></path></svg></button>
+
+  <aside class="side panel" id="side">
+    <a class="brand" href="#">OO影視站</a>
+    <nav class="nav" aria-label="主選單">
+      <span class="nav__ink"></span>
+      <a class="nav__item" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>首頁</a>
+      <a class="nav__item" href="#"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.6"></rect><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"></path></svg>影片</a>
+      <div class="nav__label">分類</div>
+      <a class="nav__item is-on" href="#">直播<i class="live-dot" aria-label="直播中"></i></a>
+      <a class="nav__item" href="#">動畫</a>
+      <a class="nav__item" href="#">短片</a>
+      <a class="nav__item" href="#">電影</a>
+      <a class="nav__item" href="#">其他</a>
+    </nav>
+    <div class="side__foot">
+      <button class="nav__item"><span class="avatar">小</span>小雨</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <main id="app">
+      <section class="watch">
+        <div class="stage" id="stage">
+          <img class="stage__cover is-ready is-fill" src="../site/media/v01.webp" alt="">
+          <div class="mock-play" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg></div>
+        </div>
+        <div class="about">
+          <p class="about__kicker about__kicker--live"><i class="live-dot"></i>直播中 · 主播甲</p>
+          <h1 class="about__title">週五晚間直播</h1>
+          <p class="about__facts">312 人正在觀看</p>
+          <div class="about__actions">
+            <button class="btn btn--primary resume" type="button" data-state="play">
+              <span class="resume__l" data-for="play"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg><span>觀看直播</span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec eps">
+        <div class="sec__head"><h2>其他正在播的直播</h2></div>
+        <div class="shelf">
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v05.webp" alt=""></div><h3 class="card__title">主播乙 的直播</h3><p class="card__meta">主播乙 · 86 人正在觀看</p></a>
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v04.webp" alt=""></div><h3 class="card__title">深夜雜談</h3><p class="card__meta">主播丙 · 41 人正在觀看</p></a>
+        </div>
+      </section>
+    </main>
+    <footer class="foot"><span>© 2026 OO影視站</span></footer>
+  </div>
+
+  <!-- 新增：聊天室。發言的人就是網站的會員，顯示的是會員的暱稱；主播的名字旁邊有「主播」 -->
+  <aside class="chat panel" aria-label="聊天室">
+    <div class="chat__head"><h2>聊天室</h2></div>
+    <div class="chat__list">
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿明</div><div class="msg__text">來了來了</div></div></div>
+      <div class="msg"><span class="avatar">M</span><div><div class="msg__name">Mina</div><div class="msg__text">晚安，今天播什麼？</div></div></div>
+      <div class="msg"><span class="avatar">主</span><div><div class="msg__name">主播甲<small>主播</small></div><div class="msg__text">大家晚安，今天聊聊最近拍的幾支影片</div></div></div>
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿哲</div><div class="msg__text">畫面很清楚</div></div></div>
+      <div class="msg"><span class="avatar">M</span><div><div class="msg__name">Mina</div><div class="msg__text">聲音有點小，可以調大一點嗎</div></div></div>
+      <div class="msg"><span class="avatar">主</span><div><div class="msg__name">主播甲<small>主播</small></div><div class="msg__text">好，我調一下。現在呢？</div></div></div>
+      <div class="msg"><span class="avatar">小</span><div><div class="msg__name">小雨</div><div class="msg__text">可以了</div></div></div>
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿明</div><div class="msg__text">上次說的那支山上的影片，什麼時候會上架？</div></div></div>
+      <div class="msg"><span class="avatar">主</span><div><div class="msg__name">主播甲<small>主播</small></div><div class="msg__text">這個週末，還在剪</div></div></div>
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿哲</div><div class="msg__text">期待</div></div></div>
+    </div>
+    <div class="chat__form">
+      <input type="text" placeholder="說點什麼…" aria-label="聊天訊息">
+      <button class="chat__send" type="button" aria-label="送出"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path></svg></button>
+    </div>
+  </aside>
+
+  <div class="fold"><span>↑ 打開直播頁第一眼看到的範圍（1440 × 900）</span></div>
+  <script>
+    const ink = document.querySelector('.nav__ink'), on = document.querySelector('.nav__item.is-on');
+    ink.style.transition = 'none';
+    ink.style.setProperty('--y', on.offsetTop + 'px');
+    ink.style.height = on.offsetHeight + 'px';
+    ink.style.setProperty('--on', 1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/*
+ * 每日上新／每週總表 的版面（配色、字型、背景、頁尾都沿用 calendar.css）
+ * 畫布同樣是 1080 × 1440。
+ */
+
+/* ───────── 標題區 ───────── */
+.lhead { position: absolute; left: 44px; right: 40px; top: 0; height: 236px; }
+.lhead__cap {
+  position: absolute; left: 2px; top: 38px; display: flex; align-items: center; gap: 9px; white-space: nowrap;
+  font: 500 17px/1 var(--font-disp); letter-spacing: .2em; color: #0f6fa6;
+}
+.lhead__cap i { width: 0; height: 0; border-left: 12px solid var(--ink); border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+.lhead__top { position: absolute; left: 0; top: 60px; display: flex; align-items: center; gap: 16px; }
+.lhead__h1 { font: 700 54px/1.1 var(--font-tc); letter-spacing: .04em; margin-left: -4px; white-space: nowrap; }
+.lhead__h1 span { padding: 0 8px 0 6px; background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 90%, transparent 90%); }
+.lhead__wd {
+  display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 17px; border-radius: 999px;
+  background: var(--ink); color: #fff; font: 700 25px/1 var(--font-tc); letter-spacing: .1em; white-space: nowrap;
+}
+.lhead__wd small { font: 500 14px/1 var(--font-disp); letter-spacing: .2em; opacity: .85; }
+.lhead__wd.is-sun { background: var(--pink-deep); }
+.lhead__wd.is-sat { background: var(--sat); }
+
+.lhead__date {
+  position: absolute; left: 0; bottom: 12px; z-index: 0; display: flex; align-items: flex-end; white-space: nowrap;
+  color: var(--ink); filter: drop-shadow(6px 6px 0 rgba(42, 53, 88, .18));
+}
+.lhead__num { position: relative; z-index: 0; font: 700 114px/1 var(--font-disp); letter-spacing: -.035em; height: 86px; }
+.lhead__num > span { display: block; height: 86px; line-height: 86px; transform: translateY(4px); }
+.lhead__num::before {
+  content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; height: 86px; line-height: 86px; transform: translateY(4px);
+  color: #fff; -webkit-text-stroke: 14px #fff;
+}
+.lhead__num.is-range { font-size: 76px; height: 60px; }
+.lhead__num.is-range > span, .lhead__num.is-range::before { height: 60px; line-height: 60px; transform: translateY(3px); }
+.lhead__year { margin: 0 0 9px 18px; display: flex; flex-direction: column; gap: 7px; font: 500 20px/1 var(--font-disp); letter-spacing: .2em; filter: none; }
+.lhead__year b { align-self: flex-start; font-weight: 700; letter-spacing: .14em; color: #fff; background: var(--ink); padding: 7px 10px 5px 13px; border-radius: 999px; }
+.lhead__year em { align-self: flex-start; font: 700 18px/1 var(--font-tc); letter-spacing: .1em; padding: 5px 9px 5px 11px; background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; }
+
+/* ───────── 看板娘：兩種放法 ───────── */
+/* 一般：縮小放在標題右邊，從清單後面探頭 */
+.mascot--peek { left: 688px; top: -8px; width: 392px; z-index: 1; }
+/* 清單很短、下面空很多時：放大放右下（跟月曆同一個位置） */
+.mascot--big { display: none; z-index: 4; }
+.bg__ring, .bg__circle { display: none; }
+.is-roomy .mascot--peek { display: none; }
+.is-roomy .mascot--big, .is-roomy .bg__ring, .is-roomy .bg__circle { display: block; }
+
+/* ───────── 清單板（場記板造型） ───────── */
+.sheet {
+  position: absolute; left: 40px; top: 240px; width: 992px; z-index: 2; overflow: hidden;
+  background: #fff; border: 3px solid var(--ink); border-radius: 30px; box-shadow: 9px 9px 0 var(--sky-4);
+}
+.stats { display: flex; align-items: center; gap: 9px; height: 52px; padding: 0 18px 0 16px; border-bottom: 2px solid var(--sky-2); white-space: nowrap; }
+.stat {
+  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 24%, #fff); font: 700 20px/1 var(--font-tc);
+}
+.stat b { font: 700 22px/1 var(--font-num); margin: 0 1px; }
+.stat .stamp { width: 24px; height: 24px; border-radius: 8px; font-size: 15px; line-height: 24px; }
+.stat--all { padding-left: 14px; background: var(--ink); color: #fff; }
+.stats__tz { margin-left: auto; font: 400 17px/1 var(--font-tc); color: var(--ink-2); }
+
+/* ── 每日：一部一列 ── */
+.rows { padding: 0 14px 8px; --rh: 92px; --fs: 30px; --ts: 30px; }
+.rows.t1 { --rh: 62px;  --fs: 24px; --ts: 24px; }
+.rows.t2 { --rh: 70px;  --fs: 26px; --ts: 26px; }
+.rows.t3 { --rh: 82px;  --fs: 28px; --ts: 28px; }
+.rows.t4 { --rh: 92px;  --fs: 30px; --ts: 30px; }
+.rows.t5 { --rh: 104px; --fs: 32px; --ts: 32px; }
+.rows.t6 { --rh: 128px; --fs: 36px; --ts: 34px; }
+.row {
+  position: relative; display: grid; grid-template-columns: calc(var(--ts) * 3.3) calc(var(--fs) * 1.5) minmax(0, 1fr) auto;
+  align-items: center; column-gap: 8px; height: var(--rh); padding: 0 12px 0 10px; border-top: 2px dotted var(--sky-2);
+}
+.row:first-child { border-top: 0; }
+.row > * { position: relative; }
+.row.is-sp::before { content: ""; position: absolute; inset: 5px 0; border-radius: 16px; background: var(--c-soft); }
+.row__time { font: 600 var(--ts)/1 var(--font-num); letter-spacing: .01em; }
+.row__time.is-word { font: 700 calc(var(--ts) * .78)/1 var(--font-tc); letter-spacing: .08em; color: var(--ink-2); }
+.row__mark { display: flex; align-items: center; }
+.row__mark .ico { width: calc(var(--fs) * 1.32); height: calc(var(--fs) * 1.32); }
+.row__mark .dot { width: 0; height: 0; margin-left: calc(var(--fs) * .3); border-left: calc(var(--fs) * .42) solid var(--aqua); border-top: calc(var(--fs) * .27) solid transparent; border-bottom: calc(var(--fs) * .27) solid transparent; }
+.row__title { min-width: 0; }
+.row__main { font: 700 var(--fs)/1.22 var(--font-tc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__main.is-wrap { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.16; word-break: break-all; }
+.row__sub { margin-top: 1px; font: 400 calc(var(--fs) * .64)/1.3 var(--font-tc); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__sub i { font-style: normal; font-weight: 700; color: var(--ink); padding: 0 .5em; margin-right: .5em; border: 2px solid var(--ink); border-radius: 999px; background: #fff; }
+.row__ep { padding-left: 8px; text-align: right; white-space: nowrap; font: 700 calc(var(--fs) * .62)/1 var(--font-tc); }
+.row__ep b { font: 700 calc(var(--fs) * 1.02)/1 var(--font-num); margin: 0 .12em; }
+.row__ep em { display: block; margin-top: 4px; font: 700 calc(var(--fs) * .58)/1 var(--font-tc); font-style: normal; letter-spacing: .06em; color: color-mix(in srgb, var(--c) 55%, var(--ink)); }
+.row__ep em:only-child { margin-top: 0; font-size: calc(var(--fs) * .72); }
+.rows__empty { padding: 60px 0; text-align: center; font: 700 28px/1.6 var(--font-tc); color: var(--ink-2); }
+
+/* ── 每週：兩欄，一天一區 ── */
+.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; padding: 4px 18px 12px; --wh: 30px; }
+.wk-col { min-width: 0; }
+.wk-day { padding-top: calc(var(--wh) * .45); }
+.wk-day__h {
+  display: flex; align-items: center; gap: 9px; height: calc(var(--wh) * 1.42); border-bottom: 3px solid var(--ink); margin-bottom: calc(var(--wh) * .12);
+}
+.wk-day__h b { font: 700 calc(var(--wh) * .98)/1 var(--font-disp); letter-spacing: -.01em; }
+.wk-day__h span { height: calc(var(--wh) * .98); padding: 0 .6em; border-radius: 999px; background: var(--ink); color: #fff; font: 700 calc(var(--wh) * .58)/calc(var(--wh) * .98) var(--font-tc); letter-spacing: .1em; }
+.wk-day__h span.is-sun { background: var(--pink-deep); }
+.wk-day__h span.is-sat { background: var(--sat); }
+.wk-day__h em { margin-left: auto; font: 700 calc(var(--wh) * .56)/1 var(--font-tc); font-style: normal; color: var(--ink-2); }
+.wk-row {
+  position: relative; display: grid; grid-template-columns: calc(var(--wh) * 1.9) minmax(0, 1fr) auto; align-items: center; column-gap: 6px;
+  height: var(--wh); padding: 0 6px 0 4px; font: 700 calc(var(--wh) * .62)/1 var(--font-tc);
+}
+.wk-row + .wk-row { border-top: 1.5px dotted var(--sky-2); }
+.wk-row > * { position: relative; }
+.wk-row.is-sp::before { content: ""; position: absolute; inset: 1.5px 0; border-radius: 8px; background: color-mix(in srgb, var(--c) 24%, #fff); }
+.wk-row__time { font: 600 calc(var(--wh) * .6)/1 var(--font-num); color: var(--ink-2); }
+.wk-row__t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: var(--wh); }
+.wk-row__ep { display: flex; align-items: center; gap: 4px; font: 700 calc(var(--wh) * .54)/1 var(--font-num); color: var(--ink-2); }
+.wk-row .stamp { width: calc(var(--wh) * .74); height: calc(var(--wh) * .74); border-radius: calc(var(--wh) * .22); font-size: calc(var(--wh) * .48); line-height: calc(var(--wh) * .74); }
+
+/* ───────── 接下來 ───────── */
+.next {
+  position: absolute; left: 40px; width: 992px; z-index: 2; padding: 6px 18px 10px;
+  background: rgba(255, 255, 255, .78); border-radius: 24px;
+}
+.is-roomy .next { width: 544px; }
+.next:empty { display: none; }
+.next__h { display: flex; align-items: center; gap: 12px; height: 46px; font: 700 25px/1 var(--font-tc); letter-spacing: .08em; }
+.next__h small { font: 500 14px/1 var(--font-disp); letter-spacing: .3em; color: var(--ink-2); padding-top: 3px; }
+.next__h::after { content: ""; flex: 1; border-top: 4px dotted var(--ink); opacity: .5; }
+.nx-row {
+  display: grid; grid-template-columns: 112px 62px minmax(0, 1fr) auto; align-items: center; column-gap: 8px;
+  height: 44px; font: 700 21px/1 var(--font-tc);
+}
+.nx-row + .nx-row { border-top: 1.5px dotted var(--sky-3); }
+.nx-row__d span { display: inline-block; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 16px/28px var(--font-tc); letter-spacing: .04em; white-space: nowrap; }
+.nx-row__d span.is-sun { background: var(--pink-deep); }
+.nx-row__d span.is-sat { background: var(--sat); }
+.nx-row__time { font: 600 19px/1 var(--font-num); color: var(--ink-2); }
+.nx-row__t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 44px; }
+.nx-row__ep { display: flex; align-items: center; gap: 5px; font: 700 17px/1 var(--font-num); color: var(--ink-2); }
+.nx-row .stamp { width: 22px; height: 22px; border-radius: 7px; font-size: 14px; line-height: 22px; }
+
+/* 頁尾與亮點蓋在最上面 */
+.list .foot, .list .foot__slash { z-index: 3; }
+.list .spark, .list .neon, .list .bubble { z-index: 5; }
+.deco-roomy { display: none; }
+.is-roomy .deco-roomy { display: block; }
+.is-roomy .deco-peek { display: none; }
+
+.cols.one { grid-template-columns: 1fr; }

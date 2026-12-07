@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>小片場｜B 版：心情找片（視覺模擬稿）</title>
+<script src="shared/mock.js"></script>
+<style>
+  :root{
+    --text:#f4f8f7; --muted:rgba(232,245,242,.68); --dim:rgba(232,245,242,.45);
+    --line:rgba(255,255,255,.14); --glass:rgba(255,255,255,.07);
+    --heal:#5fd3b5; --fun:#ffd166; --fire:#ff6b4a; --night:#8c9bff; --love:#ff8fb1; --slow:#9bd56f; --brain:#b48cff; --sound:#6ec6ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:3070px;overflow:hidden}
+  body{font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;background:#08161a;position:relative}
+  svg{display:block}
+  [data-scene]{position:relative;overflow:hidden}
+  [data-scene]>svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* 背景：跟著「目前選的心情」變色（想放鬆＝青綠） */
+  .bg{position:absolute;left:-200px;right:-200px;top:-200px;height:1500px;filter:blur(80px) saturate(1.2);opacity:.85}
+  .bg2{position:absolute;left:-200px;right:-200px;top:1300px;height:1800px;filter:blur(90px) saturate(1.1);opacity:.5}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,22,26,.35) 0%,rgba(6,18,24,.72) 40%,rgba(7,12,22,.9) 100%)}
+  .glow{position:absolute;border-radius:50%;filter:blur(100px)}
+  .g1{width:900px;height:520px;left:270px;top:120px;background:#5fd3b5;opacity:.32}
+  .g2{width:600px;height:600px;right:-200px;top:900px;background:#3d7bff;opacity:.22}
+  .g3{width:700px;height:600px;left:-260px;top:1800px;background:#7b5cff;opacity:.18}
+
+  .glass{background:var(--glass);backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .wrap{position:absolute;left:100px;right:100px;top:28px}
+
+  /* 頂部導覽 */
+  .topbar{height:66px;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 12px 0 22px}
+  .logo{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:700;letter-spacing:2px;margin-right:22px}
+  .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#7ef0cf,#3fb5a0 50%,#4b7bff);display:grid;place-items:center;box-shadow:0 8px 22px rgba(95,211,181,.45)}
+  .mark svg{width:14px;height:14px;color:#fff;margin-left:2px}
+  .tab{padding:10px 16px;border-radius:12px;font-size:14.5px;color:var(--muted)}
+  .tab.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+  .search{margin-left:auto;width:340px;height:44px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:13.5px;color:var(--dim);background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .search svg{width:17px;height:17px}
+  .upbtn{height:44px;padding:0 18px;border-radius:14px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:rgba(95,211,181,.2);border:1px solid rgba(95,211,181,.45);color:#c9fff0}
+  .upbtn svg{width:16px;height:16px}
+  .ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+  .ib svg{width:19px;height:19px}
+  .av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+  .me{width:44px;height:44px;font-size:17px}
+
+  /* 主問句 */
+  .ask{text-align:center;padding:78px 0 44px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:17px;font-size:13.5px;color:#bff7e7;background:rgba(95,211,181,.14);border:1px solid rgba(95,211,181,.35)}
+  .eyebrow svg{width:15px;height:15px}
+  .ask h1{font-size:60px;line-height:1.22;font-weight:700;letter-spacing:3px;margin-top:22px;text-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .ask h1 em{font-style:normal;background:linear-gradient(90deg,#9ff5dc,#5fd3b5 40%,#7fb2ff);-webkit-background-clip:text;color:transparent}
+  .ask p{font-size:16.5px;line-height:1.75;color:var(--muted);margin-top:18px}
+
+  .moods{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .mood{height:156px;border-radius:26px;padding:20px 22px;position:relative;overflow:hidden}
+  .mood:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;left:-60px;top:-90px;background:var(--c);opacity:.22;filter:blur(30px)}
+  .mood .e{font-size:38px;line-height:1;position:relative}
+  .mood b{display:block;font-size:22px;font-weight:700;margin-top:14px;letter-spacing:1px;position:relative}
+  .mood p{font-size:13px;color:var(--muted);margin-top:5px;position:relative}
+  .mood small{position:absolute;right:20px;top:22px;font-size:12px;color:var(--dim);text-align:right;line-height:1.6}
+  .mood small i{font-style:normal;color:var(--c)}
+  .mood.on{background:linear-gradient(150deg,rgba(95,211,181,.34),rgba(95,211,181,.08));border:1.5px solid rgba(140,240,210,.75);box-shadow:0 0 0 4px rgba(95,211,181,.14),0 24px 60px rgba(95,211,181,.28)}
+  .mood.on:before{opacity:.5}
+  .check{position:absolute;right:18px;bottom:18px;height:30px;padding:0 12px;border-radius:15px;background:#5fd3b5;color:#06302a;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+
+  /* 次要條件 */
+  .filters{margin-top:34px;height:74px;border-radius:22px;display:flex;align-items:center;padding:0 22px;gap:12px}
+  .fg{display:flex;align-items:center;gap:8px}
+  .fg label{font-size:13px;color:var(--dim);margin-right:4px;display:flex;align-items:center;gap:6px}
+  .fg label svg{width:15px;height:15px}
+  .chip{height:36px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .chip.on{background:#e9fff8;color:#0b3a31;font-weight:700;border-color:#e9fff8}
+  .chip svg{width:14px;height:14px}
+  .sep{width:1px;height:30px;background:var(--line);margin:0 8px}
+  .sort{margin-left:auto;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .sort b{color:#fff}
+  .sort svg{width:15px;height:15px}
+
+  /* 結果 */
+  .rhead{display:flex;align-items:flex-end;margin:58px 0 22px}
+  .rhead h2{font-size:30px;font-weight:700;letter-spacing:1px}
+  .rhead h2 b{color:#7ef0cf}
+  .rhead p{font-size:14px;color:var(--dim);margin-top:8px}
+  .toggle{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+  .sw{width:42px;height:24px;border-radius:12px;background:rgba(255,255,255,.18);position:relative}
+  .sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+
+  .feature{display:grid;grid-template-columns:1fr 384px;gap:22px;height:480px}
+  .player{border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .player:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,10,16,.92),rgba(5,10,16,.25) 45%,rgba(5,10,16,0) 70%)}
+  .player .in{position:absolute;inset:0;z-index:2;padding:26px 30px;display:flex;flex-direction:column}
+  .pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:11px;font-size:12.5px;color:#fff;background:rgba(10,20,26,.42);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18)}
+  .pill svg{width:14px;height:14px}
+  .live:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff5a6e;box-shadow:0 0 10px #ff5a6e}
+  .rank{margin-left:auto;background:rgba(95,211,181,.28);border-color:rgba(140,240,210,.55)}
+  .player h3{margin-top:auto;font-size:42px;font-weight:700;letter-spacing:2px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .player .meta{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--muted)}
+  .player .meta .av{width:28px;height:28px;font-size:12px}
+  .player .meta b{color:#fff;font-weight:600}
+  .bigplay{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);z-index:2}
+  .bigplay svg{width:30px;height:30px;color:#fff;margin-left:4px}
+  .scrub{display:flex;gap:4px;margin-top:20px}
+  .scrub i{height:4px;flex:1;border-radius:2px;background:rgba(255,255,255,.22)}
+  .scrub i.h{background:#7ef0cf}
+
+  .why{border-radius:30px;padding:24px 24px 22px;display:flex;flex-direction:column}
+  .why h4{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .why h4 svg{width:16px;height:16px;color:#7ef0cf}
+  .why .lbl{font-size:12px;color:var(--dim);margin:16px 0 9px;letter-spacing:1px}
+  .bars div{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:8px}
+  .bars span.n{width:74px;color:var(--muted)}
+  .bars .t{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+  .bars .t i{display:block;height:100%;border-radius:4px}
+  .bars em{font-style:normal;width:36px;text-align:right;font-weight:600}
+  .bars small{font-size:11.5px;color:var(--dim)}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{height:28px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+  .tag.m{color:#d6fff2;background:rgba(95,211,181,.16);border-color:rgba(95,211,181,.35)}
+  .who{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+  .who .av{width:42px;height:42px;font-size:17px}
+  .who b{font-size:14.5px;display:block}
+  .who small{font-size:12px;color:var(--dim)}
+  .who .fl{margin-left:auto;height:36px;padding:0 16px;border-radius:12px;background:#fff;color:#0b2a26;font-weight:700;font-size:13.5px;display:flex;align-items:center}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:26px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:22px}
+  .thumb{border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .thumb.l{aspect-ratio:16/9}
+  .thumb.p{aspect-ratio:3/4}
+  .thumb .m{position:absolute;left:11px;top:11px;z-index:2;height:28px;font-size:12px;padding:0 10px;border-radius:9px}
+  .thumb .d{position:absolute;right:11px;bottom:11px;z-index:2;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);display:flex;align-items:center;gap:5px}
+  .thumb .d svg{width:12px;height:12px}
+  .card h5{font-size:15.5px;font-weight:600;line-height:1.45;margin:13px 2px 7px}
+  .card .by{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);margin:0 2px}
+  .card .by .av{width:20px;height:20px;font-size:10px}
+  .card .by span{color:var(--muted)}
+  .card .tags{margin:11px 2px 0}
+  .card .tag{height:24px;font-size:11.5px;padding:0 8px;border-radius:8px}
+
+  /* 片單 */
+  .sec{display:flex;align-items:baseline;gap:14px;margin:64px 0 20px}
+  .sec h3{font-size:24px;font-weight:700;letter-spacing:1px}
+  .sec p{font-size:13.5px;color:var(--dim)}
+  .sec a{margin-left:auto;font-size:13.5px;color:var(--muted);display:flex;align-items:center}
+  .sec a svg{width:15px;height:15px}
+  .lists{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .plist{border-radius:26px;padding:12px 12px 18px}
+  .mosaic{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:5px;height:176px;border-radius:18px;overflow:hidden}
+  .mosaic div:first-child{grid-row:1/3}
+  .plist b{display:block;font-size:16.5px;margin:15px 8px 0}
+  .plist small{display:block;font-size:12.5px;color:var(--dim);margin:5px 8px 0}
+  .plist .mm{display:flex;gap:6px;margin:12px 8px 0}
+
+  /* 心情溫度 */
+  .pulse{margin-top:28px;border-radius:28px;padding:26px 30px;display:grid;grid-template-columns:250px 1fr 250px;gap:36px;align-items:center}
+  .pulse h4{font-size:20px;font-weight:700;letter-spacing:1px}
+  .pulse .live2{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:8px}
+  .pulse .live2:before{content:"";width:8px;height:8px;border-radius:50%;background:#5fd3b5;box-shadow:0 0 10px #5fd3b5}
+  .stackbar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:3px}
+  .legend{display:flex;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:3px}
+  .legend b{color:#fff;font-weight:600}
+  .mine{font-size:13px;color:var(--muted);line-height:1.7;padding-left:30px;border-left:1px solid var(--line)}
+  .mine b{display:block;font-size:17px;color:#fff;margin-top:2px}
+
+  .caption{position:absolute;left:100px;bottom:26px;font-size:12.5px;color:rgba(255,255,255,.5);letter-spacing:1px}
+</style>
+</head>
+<body>
+  <div class="bg" data-scene="forest" data-seed="7" data-grain="off"></div>
+  <div class="bg2" data-scene="rain" data-seed="6" data-grain="off"></div>
+  <div class="shade"></div>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+
+  <div class="wrap">
+    <header class="topbar glass">
+      <div class="logo"><span class="mark"><i data-icon="play"></i></span>小片場</div>
+      <span class="tab on">依心情</span><span class="tab">創作者</span><span class="tab">片單</span><span class="tab">追蹤中</span>
+      <div class="search"><i data-icon="search"></i>搜尋影片或創作者…</div>
+      <div class="upbtn"><i data-icon="upload"></i>上傳作品</div>
+      <div class="ib"><i data-icon="bell"></i></div>
+      <div class="av me" data-avatar="我" data-hue="160"></div>
+    </header>
+
+    <section class="ask">
+      <span class="eyebrow"><i data-icon="sparkle"></i>不用知道片名，也不用懂分類</span>
+      <h1>此刻的你，<br>想要<em>什麼感覺</em>？</h1>
+      <p>選一種心情，我們從 12,480 支創作者影片裡幫你挑。<br>心情標籤來自創作者自選，再由觀眾看完後的反應持續校正。</p>
+    </section>
+
+    <section class="moods">
+      <div class="mood glass on" style="--c:#5fd3b5"><div class="e">😌</div><b>想放鬆</b><p>慢慢看，不用動腦</p><small>2,184 支<br><i>412 人正在看</i></small><span class="check">✓ 已選</span></div>
+      <div class="mood glass" style="--c:#ffd166"><div class="e">😂</div><b>想笑一下</b><p>生活糗事、無厘頭</p><small>1,532 支<br><i>268 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#ff6b4a"><div class="e">🔥</div><b>想被燃起來</b><p>挑戰、運動、熱血旅程</p><small>986 支<br><i>143 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#8c9bff"><div class="e">🌙</div><b>睡不著</b><p>深夜、安靜、城市夜景</p><small>1,247 支<br><i>731 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#ff8fb1"><div class="e">💗</div><b>想談戀愛</b><p>甜、暖、心動瞬間</p><small>764 支<br><i>96 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#9bd56f"><div class="e">🌿</div><b>想慢下來</b><p>日常、散步、手作</p><small>1,893 支<br><i>205 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#b48cff"><div class="e">🤔</div><b>想動動腦</b><p>小實驗、解謎、知識小品</p><small>412 支<br><i>58 人正在看</i></small></div>
+      <div class="mood glass" style="--c:#6ec6ff"><div class="e">🎧</div><b>只想聽聲音</b><p>白噪音、環境音、Lo-fi</p><small>638 支<br><i>384 人正在看</i></small></div>
+    </section>
+
+    <section class="filters glass">
+      <div class="fg"><label><i data-icon="clock"></i>片長</label><span class="chip">1 分鐘內</span><span class="chip">5 分鐘內</span><span class="chip on">15 分鐘內</span><span class="chip">慢慢看 30+</span></div>
+      <span class="sep"></span>
+      <div class="fg"><label>畫面</label><span class="chip on">不限</span><span class="chip"><i data-icon="landscape"></i>橫式</span><span class="chip"><i data-icon="portrait"></i>直式</span></div>
+      <span class="sep"></span>
+      <div class="fg"><label>聲音</label><span class="chip">不限</span><span class="chip">有對白</span><span class="chip on">無對白</span></div>
+      <div class="sort">排序：<b>心情吻合度</b><i data-icon="chevdown"></i></div>
+    </section>
+
+    <div class="rhead">
+      <div><h2>為「😌 想放鬆」找到 <b>326</b> 支影片</h2><p>依觀眾看完後的心情反應排序：不看片名、不看類型，只看「大家看完是不是真的放鬆了」</p></div>
+      <div class="toggle">只看追蹤的創作者<span class="sw"></span></div>
+    </div>
+
+    <section class="feature">
+      <article class="player" data-scene="cafe" data-seed="10">
+        <div class="bigplay"><i data-icon="play"></i></div>
+        <div class="in">
+          <div style="display:flex;gap:10px"><span class="pill live">靜音預覽中 · 0:06 / 0:10</span><span class="pill"><i data-icon="mute"></i>點一下開聲音</span><span class="pill rank">😌 吻合度最高 · 第 1 名</span></div>
+          <h3>下雨天的咖啡店角落</h3>
+          <div class="meta"><span class="av" data-avatar="小鹿日常" data-hue="25"></span><b>小鹿日常</b>· 14:20 · 橫式 · 環境音，無對白 · 1.8 萬次觀看</div>
+          <div class="scrub"><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </article>
+      <aside class="why glass">
+        <h4><i data-icon="sparkle"></i>為什麼推薦這支給你</h4>
+        <div class="lbl">觀眾看完後的心情</div>
+        <div class="bars">
+          <div><span class="n">😌 放鬆了</span><span class="t"><i style="width:81%;background:var(--heal)"></i></span><em>81%</em></div>
+          <div><span class="n">🌙 想睡了</span><span class="t"><i style="width:11%;background:var(--night)"></i></span><em>11%</em></div>
+          <div><span class="n">💗 被暖到</span><span class="t"><i style="width:8%;background:var(--love)"></i></span><em>8%</em></div>
+          <small>來自 2,315 位觀眾的回饋</small>
+        </div>
+        <div class="lbl">創作者選的心情</div>
+        <div class="tags"><span class="tag m">😌 療癒</span><span class="tag m">🌿 慢活</span></div>
+        <div class="lbl">AI 從畫面與聲音辨識</div>
+        <div class="tags"><span class="tag"><i data-icon="tag" style="width:12px"></i>雨天</span><span class="tag">窗邊</span><span class="tag">咖啡</span><span class="tag">暖色燈光</span><span class="tag">室內</span><span class="tag">雨聲</span><span class="tag">無對白</span></div>
+        <div class="who"><span class="av" data-avatar="小鹿日常" data-hue="25"></span><div><b>小鹿日常</b><small>42 支作品 · 多數是 😌 🌿</small></div><span class="fl">＋ 追蹤</span></div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <div class="col">
+        <div class="card"><div class="thumb l" data-scene="mountains" data-seed="4"><span class="pill m">😌 吻合 92%</span><span class="d">12:05</span></div><h5>山上的雲海，等了三小時</h5><div class="by"><span class="av" data-avatar="山小屋" data-hue="140"></span><span>山小屋</span>· 2 天前</div><div class="tags"><span class="tag">高山</span><span class="tag">雲海</span><span class="tag">清晨</span></div></div>
+        <div class="card"><div class="thumb p" data-scene="cat" data-seed="16"><span class="pill m">😌 吻合 88%</span><span class="d"><i data-icon="portrait"></i>0:58</span></div><h5>窗邊的貓，看了一整個下午的夕陽</h5><div class="by"><span class="av" data-avatar="一顆橘子" data-hue="28"></span><span>一顆橘子</span>· 4 天前</div><div class="tags"><span class="tag">貓</span><span class="tag">窗邊</span><span class="tag">夕陽</span></div></div>
+      </div>
+      <div class="col">
+        <div class="card"><div class="thumb p" data-scene="sunset" data-seed="21"><span class="pill m">😌 吻合 90%</span><span class="d"><i data-icon="portrait"></i>0:40</span></div><h5>淡水的夕陽只有 40 秒</h5><div class="by"><span class="av" data-avatar="阿海拍拍" data-hue="200"></span><span>阿海拍拍</span>· 1 週前</div><div class="tags"><span class="tag">海邊</span><span class="tag">夕陽</span><span class="tag">海浪聲</span></div></div>
+        <div class="card"><div class="thumb l" data-scene="field" data-seed="13"><span class="pill m">😌 吻合 86%</span><span class="d">04:48</span></div><h5>外婆家後面的那片花田</h5><div class="by"><span class="av" data-avatar="林小晴" data-hue="330"></span><span>林小晴</span>· 1 週前</div><div class="tags"><span class="tag">花田</span><span class="tag">鄉下</span><span class="tag">晴天</span></div></div>
+      </div>
+      <div class="col">
+        <div class="card"><div class="thumb l" data-scene="snow" data-seed="12"><span class="pill m">😌 吻合 84%</span><span class="d">09:16</span></div><h5>第一次看到下雪的南方人</h5><div class="by"><span class="av" data-avatar="慢慢走" data-hue="45"></span><span>慢慢走</span>· 今天</div><div class="tags"><span class="tag">下雪</span><span class="tag">旅行</span><span class="tag">無對白</span></div></div>
+        <div class="card"><div class="thumb p" data-scene="forest" data-seed="20"><span class="pill m">😌 吻合 83%</span><span class="d"><i data-icon="portrait"></i>0:30</span></div><h5>森林裡的鳥叫聲</h5><div class="by"><span class="av" data-avatar="山小屋" data-hue="140"></span><span>山小屋</span>· 3 天前</div><div class="tags"><span class="tag">森林</span><span class="tag">鳥叫</span><span class="tag">環境音</span></div></div>
+      </div>
+      <div class="col">
+        <div class="card"><div class="thumb p" data-scene="stars" data-seed="9"><span class="pill m">😌 吻合 81%</span><span class="d"><i data-icon="portrait"></i>0:52</span></div><h5>老家屋頂上的夏天星空</h5><div class="by"><span class="av" data-avatar="林小晴" data-hue="330"></span><span>林小晴</span>· 1 週前</div><div class="tags"><span class="tag">星空</span><span class="tag">夏夜</span><span class="tag">蟲鳴</span></div></div>
+        <div class="card"><div class="thumb l" data-scene="harbor" data-seed="14"><span class="pill m">😌 吻合 80%</span><span class="d">12:40</span></div><h5>清晨的漁港，一個人的散步</h5><div class="by"><span class="av" data-avatar="阿海拍拍" data-hue="200"></span><span>阿海拍拍</span>· 3 天前</div><div class="tags"><span class="tag">港口</span><span class="tag">清晨</span><span class="tag">散步</span></div></div>
+      </div>
+    </section>
+
+    <div class="sec"><h3>依心情策劃的片單</h3><p>編輯和觀眾一起整理，適合直接連續播放</p><a>全部片單<i data-icon="chevron"></i></a></div>
+    <section class="lists">
+      <div class="plist glass"><div class="mosaic"><div data-scene="cafe" data-seed="51"></div><div data-scene="city" data-seed="52"></div><div data-scene="rain" data-seed="53"></div></div><b>下班後的 10 分鐘</b><small>8 支 · 共 46 分鐘</small><div class="mm"><span class="tag m">😌 想放鬆</span><span class="tag">🌙 睡不著</span></div></div>
+      <div class="plist glass"><div class="mosaic"><div data-scene="rain" data-seed="54"></div><div data-scene="cafe" data-seed="55"></div><div data-scene="cat" data-seed="56"></div></div><b>雨天窗邊</b><small>11 支 · 共 1 小時 32 分</small><div class="mm"><span class="tag m">😌 想放鬆</span><span class="tag">🎧 只想聽聲音</span></div></div>
+      <div class="plist glass"><div class="mosaic"><div data-scene="stars" data-seed="57"></div><div data-scene="snow" data-seed="58"></div><div data-scene="forest" data-seed="59"></div></div><b>睡前白噪音</b><small>6 支 · 共 3 小時</small><div class="mm"><span class="tag">🎧 只想聽聲音</span><span class="tag">🌙 睡不著</span></div></div>
+      <div class="plist glass"><div class="mosaic"><div data-scene="field" data-seed="60"></div><div data-scene="kitchen" data-seed="61"></div><div data-scene="anime" data-seed="62"></div></div><b>週日早晨的陽光</b><small>9 支 · 共 58 分鐘</small><div class="mm"><span class="tag">🌿 想慢下來</span><span class="tag">💗 想談戀愛</span></div></div>
+    </section>
+
+    <section class="pulse glass">
+      <div><h4>此刻的心情溫度</h4><div class="live2">3,412 人正在小片場看影片</div></div>
+      <div>
+        <div class="stackbar"><i style="flex:38;background:var(--heal)"></i><i style="flex:21;background:var(--night)"></i><i style="flex:16;background:var(--fun)"></i><i style="flex:11;background:var(--slow)"></i><i style="flex:8;background:var(--sound)"></i><i style="flex:6;background:rgba(255,255,255,.3)"></i></div>
+        <div class="legend"><span><i style="background:var(--heal)"></i>想放鬆 <b>38%</b></span><span><i style="background:var(--night)"></i>睡不著 <b>21%</b></span><span><i style="background:var(--fun)"></i>想笑一下 <b>16%</b></span><span><i style="background:var(--slow)"></i>想慢下來 <b>11%</b></span><span><i style="background:var(--sound)"></i>只想聽聲音 <b>8%</b></span><span><i style="background:rgba(255,255,255,.3)"></i>其他 <b>6%</b></span></div>
+      </div>
+      <div class="mine">你最近 7 天最常選<b>😌 想放鬆 · 9 次</b></div>
+    </section>
+  </div>
+
+  <div class="caption">小片場 · B 版｜心情找片　—　視覺模擬稿，縮圖為程式產生的示意圖，按鈕不具功能</div>
+</body>
+</html>

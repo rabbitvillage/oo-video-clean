@@ -1,0 +1,56 @@
+# Dependencies & build output（套件與打包結果）
+node_modules/
+.cloudflare/
+.wrangler/
+apps/*.app/
+mockups/investor-video/out/
+dist/
+build/
+target/
+
+# Local-only data: local DB, simulated R2, experiments（本機資料：資料庫、模擬的 R2、實驗素材）
+.local/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Secrets（密鑰）
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Logs & caches（日誌與快取）
+*.log
+logs/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+
+# Generated screenshots / renders that may contain third-party artwork（產生的截圖與圖片，可能含第三方作品圖）
+Docs/preview/
+mockups/output/
+apps/anime-daily-bot/public/daily/*.png
+
+# Large local media waiting to be uploaded（等著上傳的影片）
+待放進PikPak的video資料夾/
+*.mp4
+*.mkv
+*.mov
+
+# Backups（備份檔）
+*.bak*
+*.before-*
+*-backup*
+
+# Internal handoff notes & editor/agent local settings（內部交接文件與本機工具設定）
+HANDOFF.md
+.claude/
+
+# macOS
+.DS_Store

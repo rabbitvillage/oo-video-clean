@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant" class="is-member side-off has-chat">
+<head>
+  <meta charset="utf-8">
+  <title>直播頁版面提案：彈幕＋標題右邊的資訊區（會員，正在看）</title>
+  <!-- 佈局範例，兩件事畫在同一張：
+       1. 彈幕：聊天室的新訊息同時從畫面右邊飛到左邊。開關在聊天室標題的右邊。
+       2. 資訊區：標題右邊原本空著的地方，放「主播」與「這場直播」兩塊。
+       畫的是使用者截圖時的樣子（側欄收著、正在播）。直接套用網站現有的樣式，只在下面補上新的樣式。
+       不是正式網站的檔案，不會被上架。
+       輸出成圖：mockups/render.sh live-watch-info.html output/直播頁-彈幕與資訊區-提案.png 1430 1010 2 -->
+  <link rel="stylesheet" href="../site/css/glass.css">
+  <link rel="stylesheet" href="../site/css/home.css">
+  <link rel="stylesheet" href="../site/css/watch.css">
+  <style>
+    /* ---------- 只為了輸出成一張圖做的調整（不是提案的一部分） ---------- */
+    html, body { width: 1430px; }
+    body { position: relative; }
+    .side, .side-toggle { display: none; }
+    .watch, .sec.eps { padding-left: 52px; }
+    .stage { max-height: none; }
+    .chat { position: absolute; bottom: auto; height: 962px; }
+    .foot { display: none; }
+
+    /* ---------- 提案 1：彈幕 ---------- */
+    /* 一層蓋在畫面上的字，不擋滑鼠（點畫面照樣是暫停、播放）。只用畫面上面三分之二，下面留給播放器的按鈕 */
+    .danmaku { position: absolute; inset: 0 0 34% 0; overflow: hidden; pointer-events: none; }
+    .dm { position: absolute; white-space: nowrap; font-size: 22px; font-weight: 600; line-height: 34px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .75), 0 0 1px rgba(0, 0, 0, .9); }
+    .dm small { margin-right: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, .22); font-size: 12px; font-weight: 600; vertical-align: 3px; text-shadow: none; }
+    /* 開關：放在聊天室標題的右邊，和管理端的開關同一個樣子 */
+    .chat__head { align-items: center; }
+    .chat__dm { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: var(--t-small); color: var(--ink-2); }
+    .switch { position: relative; width: 40px; height: 24px; flex: none; border-radius: 99px; background: #30d158; }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 18px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+
+    /* ---------- 提案 2：資訊區 ---------- */
+    /* 左邊照舊（直播中、節目名稱、人數、按鈕）；右邊是資訊區。不加外框與底色，和影片播放頁右邊的「標籤」同一種寫法：一行小字的標題，下面是內容 */
+    .about--live { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 56px; margin-top: 28px; }
+    .about--live > * { grid-column: auto; grid-row: auto; }
+    .about__main { display: grid; align-content: start; }
+    .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 48px; align-content: start; padding-top: 2px; }
+    .info__label { margin-bottom: 12px; font-size: var(--t-small); color: var(--ink-3); }
+    .host { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+    .host__avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fill-2); font-size: 18px; font-weight: 600; }
+    .host__name { display: flex; align-items: center; gap: 8px; font-weight: 600; line-height: 1.3; }
+    .host__name small { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 99px; background: var(--fill-2); font-weight: 400; }
+    .host__meta { margin-top: 2px; font-size: var(--t-small); color: var(--ink-2); }
+    .info__text { margin-top: 14px; color: var(--ink-2); line-height: 1.6; }
+    .info__label + .info__text { margin-top: 0; }
+    .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin-top: 14px; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+    .facts dt { color: var(--ink-3); }
+    .facts dd { color: var(--ink); }
+  </style>
+</head>
+<body data-page="live">
+  <div class="main">
+    <main id="app">
+      <section class="watch">
+        <div class="stage" id="stage">
+          <img class="stage__cover is-ready is-fill" src="../site/media/v01.webp" alt="">
+          <!-- 新增：彈幕。字和聊天室裡的是同一批訊息；主播說的話前面有「主播」 -->
+          <div class="danmaku" aria-hidden="true">
+            <span class="dm" style="top: 18px; left: 71%">冬至快樂</span>
+            <span class="dm" style="top: 18px; left: 22%">來了來了</span>
+            <span class="dm" style="top: 62px; left: 48%"><small>主播</small>大家晚安，今天邊吃湯圓邊聊</span>
+            <span class="dm" style="top: 106px; left: 8%">畫面很清楚</span>
+            <span class="dm" style="top: 106px; left: 80%">湯圓看起來好好吃</span>
+            <span class="dm" style="top: 150px; left: 37%">聲音可以再大一點嗎</span>
+            <span class="dm" style="top: 194px; left: 64%">期待這一季的新番</span>
+            <span class="dm" style="top: 238px; left: 16%">晚安，今天播什麼？</span>
+          </div>
+        </div>
+
+        <div class="about about--live">
+          <div class="about__main">
+            <p class="about__kicker about__kicker--live"><i class="live-dot"></i>直播中 · demo</p>
+            <h1 class="about__title">冬至特別節目</h1>
+            <p class="about__facts">23 人正在觀看</p>
+            <div class="about__actions">
+              <button class="btn btn--primary resume" type="button" data-state="pause">
+                <span class="resume__l" data-for="pause"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path></svg><span>暫停</span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 新增：資訊區 -->
+          <div class="info">
+            <section>
+              <h2 class="info__label">主播</h2>
+              <div class="host">
+                <span class="host__avatar">f</span>
+                <div>
+                  <div class="host__name">demo<small>主播</small></div>
+                  <div class="host__meta">2026 年 11 月加入</div>
+                </div>
+              </div>
+              <p class="info__text">平常放動畫，也放自己剪的短片。週五晚上固定開台聊天。</p>
+            </section>
+            <section>
+              <h2 class="info__label">這場直播</h2>
+              <p class="info__text">冬至特別節目。邊吃湯圓邊聊這一季的新番，也會回答聊天室的問題。</p>
+              <dl class="facts">
+                <dt>開播</dt><dd>17:48，已經播了 12 分鐘</dd>
+                <dt>觀看</dt><dd>23 人</dd>
+                <dt>聊天室</dt><dd>8 人</dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec eps">
+        <div class="sec__head"><h2>其他正在播的直播</h2></div>
+        <div class="shelf">
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v05.webp" alt=""></div><h3 class="card__title">主播乙 的直播</h3><p class="card__meta">主播乙 · 86 人正在觀看</p></a>
+          <a class="card" href="#"><div class="thumb"><img src="../site/media/v04.webp" alt=""></div><h3 class="card__title">深夜雜談</h3><p class="card__meta">主播丙 · 41 人正在觀看</p></a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="chat panel" aria-label="聊天室">
+    <div class="chat__head">
+      <h2>聊天室</h2>
+      <!-- 新增：彈幕的開關 -->
+      <div class="chat__dm">彈幕<span class="switch" role="switch" aria-checked="true"></span></div>
+    </div>
+    <div class="chat__list">
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿明</div><div class="msg__text">來了來了</div></div></div>
+      <div class="msg"><span class="avatar">M</span><div><div class="msg__name">Mina</div><div class="msg__text">晚安，今天播什麼？</div></div></div>
+      <div class="msg"><span class="avatar">f</span><div><div class="msg__name">demo<small>主播</small></div><div class="msg__text">大家晚安，今天邊吃湯圓邊聊</div></div></div>
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿哲</div><div class="msg__text">畫面很清楚</div></div></div>
+      <div class="msg"><span class="avatar">M</span><div><div class="msg__name">Mina</div><div class="msg__text">聲音可以再大一點嗎</div></div></div>
+      <div class="msg"><span class="avatar">小</span><div><div class="msg__name">小雨</div><div class="msg__text">湯圓看起來好好吃</div></div></div>
+      <div class="msg"><span class="avatar">阿</span><div><div class="msg__name">阿明</div><div class="msg__text">期待這一季的新番</div></div></div>
+      <div class="msg"><span class="avatar">小</span><div><div class="msg__name">小雨</div><div class="msg__text">冬至快樂</div></div></div>
+    </div>
+    <div class="chat__form">
+      <input type="text" placeholder="說點什麼…" aria-label="聊天訊息">
+      <button class="chat__send" type="button" aria-label="送出"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path></svg></button>
+    </div>
+  </aside>
+</body>
+</html>

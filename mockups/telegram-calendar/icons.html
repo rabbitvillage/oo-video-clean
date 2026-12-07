@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>動畫行事曆圖示組</title>
+<link rel="stylesheet" href="calendar.css">
+<style>
+  html, body { width: 1080px; height: 1110px; }
+  .sheet {
+    position: relative; width: 1080px; height: 1110px; overflow: hidden; padding: 40px 44px 0;
+    color: var(--ink); font-family: var(--font-tc);
+    background: linear-gradient(180deg, #a9dbfd 0, #d6eeff 190px, #f0f8ff 520px, #e9f5ff 100%);
+  }
+  .sheet::before {
+    content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 240px;
+    background: radial-gradient(circle, rgba(255,255,255,.55) 3px, transparent 3.6px) 0 0 / 30px 30px;
+    -webkit-mask-image: linear-gradient(115deg, transparent 30%, #000 80%);
+  }
+  .sheet > * { position: relative; }
+  .top { display: flex; align-items: flex-end; gap: 18px; height: 90px; }
+  .top h1 { font: 700 58px/1 var(--font-tc); letter-spacing: .05em; }
+  .top h1 span { padding: 0 8px 0 6px; background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 90%, transparent 90%); }
+  .top p { font: 500 19px/1 var(--font-disp); letter-spacing: .3em; padding-bottom: 10px; color: #0f6fa6; }
+  .top b { margin-left: auto; font: 700 20px/1 var(--font-disp); letter-spacing: .14em; color: #fff; background: var(--ink); padding: 9px 14px 7px 16px; border-radius: 999px; margin-bottom: 6px; }
+
+  .sub { display: flex; align-items: center; gap: 12px; margin: 30px 0 14px; font: 700 26px/1 var(--font-tc); letter-spacing: .08em; }
+  .sub em { font: 500 14px/1 var(--font-disp); font-style: normal; letter-spacing: .3em; color: var(--ink-2); padding-top: 4px; }
+  .sub small { font: 400 17px/1 var(--font-tc); letter-spacing: 0; color: var(--ink-2); }
+  .sub::after { content: ""; flex: 1; border-top: 4px dotted var(--ink); opacity: .5; }
+
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px 12px; }
+  .card {
+    height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 5px 5px 0 var(--c);
+  }
+  .card i { width: 62px; height: 62px; }
+  .card strong { font: 700 20px/1 var(--font-tc); white-space: nowrap; }
+
+  .demo { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+  .demo .line { width: 132px; height: 24px; }
+  .demo .cellbox { display: flex; flex-direction: column; gap: 3px; padding: 6px; background: #fff; border-radius: 12px; }
+  .chip { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px 0 7px; border-radius: 999px; background: #fff; font: 700 21px/1 var(--font-tc); }
+  .chip i { width: 33px; height: 33px; }
+
+  .pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; }
+  .sw { text-align: center; font: 700 18px/1.3 var(--font-tc); }
+  .sw u { display: block; height: 54px; border: 3px solid var(--ink); border-radius: 16px; margin-bottom: 8px; background: linear-gradient(135deg, var(--c) 0 58%, var(--c-soft) 58%); }
+  .sw small { display: block; font: 400 14px/1.3 var(--font-tc); color: var(--ink-2); }
+
+  .rule { margin-top: 24px; font: 400 18px/1.6 var(--font-tc); color: var(--ink-2); }
+  .rule b { color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="top">
+    <h1><span>動畫行事曆圖示組</span></h1>
+    <p>ICON SET</p>
+    <b>v2 ・ 24 ICONS</b>
+  </div>
+
+  <h2 class="sub">節目表字章 <em>STAMPS</em><small>沿用日本電視節目表的習慣，一個字標出這一集的性質</small></h2>
+  <div class="grid" id="stamps"></div>
+
+  <h2 class="sub">圖示 <em>ICONS</em></h2>
+  <div class="grid" id="icons"></div>
+
+  <h2 class="sub">縮小使用的樣子 <em>IN USE</em></h2>
+  <div class="demo" id="demo"></div>
+
+  <h2 class="sub">配色 <em>COLOR</em></h2>
+  <div class="pal" id="pal"></div>
+
+  <p class="rule"><b>畫法：</b>48 格畫板、深藍圓頭線條、底下一塊往右下錯開的色塊。色塊顏色跟著分類走，同一個圖示可以換色。</p>
+</main>
+<script src="icons.js"></script>
+<script>
+(function () {
+  const LIST = window.CAL_ICON_LIST, CATS = window.CAL_CATEGORIES, icon = window.calIcon;
+  const card = (it) => '<div class="card c-' + it[2] + '"><i>' + icon(it[0]) + '</i><strong>' + it[1] + '</strong></div>';
+  document.getElementById('stamps').innerHTML = LIST.filter((it) => it[0].indexOf('st-') === 0).map(card).join('');
+  document.getElementById('icons').innerHTML = LIST.filter((it) => it[0].indexOf('st-') !== 0).map(card).join('');
+
+  // 日曆格子裡的樣子
+  const line = (cat, name) => {
+    const c = CATS[cat];
+    return '<span class="line c-' + c.color + (cat === 'break' ? ' is-break' : '') + '">' +
+      '<b class="stamp">' + c.stamp + '</b><span class="line__t"><span>' + name + '</span></span></span>';
+  };
+  let demo = '';
+  demo += '<div class="cellbox">' + line('premiere', '星降咖啡館') + line('movie', '海色信號') + '</div>';
+  demo += '<div class="cellbox">' + line('finale', '海邊的信') + line('special', '貓町日和') + '</div>';
+  demo += '<div class="cellbox">' + line('rerun', '蒼之旅人') + line('delay', '鋼琴與貓') + '</div>';
+  demo += '<div class="cellbox">' + line('break', '蒼之旅人') + '</div>';
+  demo += ['premiere', 'movie', 'finale'].map((k) =>
+    '<span class="chip c-' + CATS[k].color + '"><i>' + icon(CATS[k].icon) + '</i>' + CATS[k].label + '</span>').join('');
+  document.getElementById('demo').innerHTML = demo;
+
+  const pal = [
+    ['pink', '櫻粉', '首播'], ['aqua', '水藍', '品牌色'], ['lav', '藤紫', '完結'], ['yellow', '檸黃', '劇場版'],
+    ['mint', '薄荷', '特別篇'], ['slate', '霧藍', '停播'], ['orange', '蜜橘', '重播・延期'], ['ink', '墨藍', '線條・文字'],
+  ];
+  document.getElementById('pal').innerHTML = pal.map((p) =>
+    '<div class="sw c-' + p[0] + '"' + (p[0] === 'ink' ? ' style="--c:#2a3558;--c-soft:#5c6a92"' : '') + '><u></u>' + p[1] + '<small>' + p[2] + '</small></div>'
+  ).join('');
+})();
+</script>
+</body>
+</html>

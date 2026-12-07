@@ -1,0 +1,10 @@
+{
+  "name": "anime-daily-bot",
+  "private": true,
+  "type": "module",
+  "description": "動畫上新機器人：每天把「今日上新」的圖發到 Telegram 頻道。這個檔案只用來記錄上架到 Cloudflare 需要的工具（工具本身裝在影視站根目錄的 node_modules）",
+  "devDependencies": {
+    "cf": "1.0.0-rc.2",
+    "wrangler": "^4.165.0"
+  }
+}

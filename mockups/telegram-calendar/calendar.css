@@ -1,0 +1,288 @@
+/* 動畫行事曆圖片模板（v2）— 畫布固定 1080 × 1440（3:4），給 Telegram 用 */
+
+:root {
+  /* 墨色（取自看板娘的帽帶與鞋底） */
+  --ink: #2a3558;
+  --ink-2: #5c6a92;
+  --ink-3: #b9c6dc;
+
+  /* 天空藍（取自看板娘的毛衣） */
+  --sky-0: #f6fbff;
+  --sky-1: #e6f4ff;
+  --sky-2: #cfe9ff;
+  --sky-3: #a8d9fc;
+  --sky-4: #7cc6f7;
+
+  /* 重點色 */
+  --aqua: #3fc6f2;
+  --aqua-deep: #1499d2;
+  --pink: #ff86ac;
+  --pink-deep: #f0527f;
+  --yellow: #ffd452;
+  --sat: #2f7fe0;
+
+  --font-disp: "Futura", "Avenir Next", sans-serif;
+  --font-num: "Avenir Next", "Futura", sans-serif;
+  --font-tc: "Yuanti TC", "PingFang TC", sans-serif;
+  --font-script: "SignPainter", "Snell Roundhand", cursive;
+}
+
+/* 分類色：--c 是主色，--c-soft 是淡底 */
+.c-aqua   { --c: #45c7f3; --c-soft: #dff4ff; }
+.c-pink   { --c: #ff86ac; --c-soft: #ffe7ef; }
+.c-yellow { --c: #ffd24d; --c-soft: #fff5cf; }
+.c-orange { --c: #ffa862; --c-soft: #ffecd9; }
+.c-mint   { --c: #6fddbe; --c-soft: #ddf8ef; }
+.c-lav    { --c: #a99cf6; --c-soft: #ece9ff; }
+.c-slate  { --c: #9db2d0; --c-soft: #e8eef6; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1440px; overflow: hidden; background: #fff; }
+.ico { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.poster {
+  position: relative;
+  width: 1080px;
+  height: 1440px;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-tc);
+  background: linear-gradient(180deg, #86ccfa 0, #a9dbfd 120px, #d6eeff 270px, #f0f8ff 600px, #e9f5ff 100%);
+}
+
+/* ───────── 背景裝飾 ───────── */
+.bg { position: absolute; inset: 0; pointer-events: none; }
+.bg__dots {
+  position: absolute; left: 0; top: 0; width: 100%; height: 300px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .55) 3px, transparent 3.6px) 0 0 / 30px 30px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 30%, #000 75%);
+          mask-image: linear-gradient(115deg, transparent 30%, #000 75%);
+}
+.bg__band {
+  position: absolute; left: -120px; top: 128px; width: 1400px; height: 160px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .25));
+  transform: rotate(-6deg);
+}
+.bg__word {
+  position: absolute; left: 372px; top: -48px;
+  font: 700 118px/1 var(--font-disp); letter-spacing: .03em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .8);
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 34%, transparent 60%);
+          mask-image: linear-gradient(90deg, #000 0, #000 34%, transparent 60%);
+}
+.bg__circle {
+  position: absolute; left: 590px; top: 952px; width: 560px; height: 560px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #c6eaff 0, #8fd0fa 55%, #6dbff5 100%);
+}
+.bg__circle::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .5) 3px, transparent 3.6px) 0 0 / 26px 26px;
+  -webkit-mask-image: linear-gradient(200deg, #000 5%, transparent 60%);
+          mask-image: linear-gradient(200deg, #000 5%, transparent 60%);
+}
+.bg__ring {
+  position: absolute; left: 568px; top: 930px; width: 604px; height: 604px; border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, .95);
+}
+.spark { position: absolute; overflow: visible; }
+.neon { position: absolute; overflow: visible; filter: drop-shadow(0 0 5px #35c4ff) drop-shadow(0 0 14px rgba(53, 196, 255, .85)); }
+
+/* ───────── 標題區 ───────── */
+.head { position: absolute; left: 44px; right: 40px; top: 0; height: 232px; }
+.head__row { position: absolute; left: 0; bottom: 14px; display: flex; align-items: flex-end; gap: 20px; }
+.head__month { display: flex; align-items: flex-end; filter: drop-shadow(6px 6px 0 rgba(42, 53, 88, .18)); }
+.head__num, .head__yue { position: relative; z-index: 0; color: var(--ink); }
+.head__num::before, .head__yue::before {
+  content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1;
+  color: #fff; -webkit-text-stroke: 16px #fff;
+}
+.head__num { font: 700 200px/1 var(--font-disp); letter-spacing: -.045em; height: 156px; margin-right: 8px; }
+.head__num > span { display: block; line-height: 156px; height: 156px; transform: translateY(7px); }
+.head__num::before { line-height: 156px; transform: translateY(7px); }
+.head__yue { font: 700 52px/1 var(--font-tc); margin: 0 0 6px 8px; }
+.head__yue::before { -webkit-text-stroke-width: 13px; }
+
+.head__title { padding-bottom: 4px; }
+.head__cap {
+  display: flex; align-items: center; gap: 9px; white-space: nowrap;
+  font: 500 17px/1 var(--font-disp); letter-spacing: .2em; color: #0f6fa6;
+}
+.head__cap i { width: 0; height: 0; border-left: 12px solid var(--ink); border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+.head__h1 { font: 700 64px/1.1 var(--font-tc); letter-spacing: .04em; margin: 8px 0 12px -4px; white-space: nowrap; }
+.head__h1 span {
+  padding: 0 8px 0 6px;
+  background: linear-gradient(transparent 60%, var(--yellow) 60%, var(--yellow) 90%, transparent 90%);
+}
+.head__sub { display: flex; align-items: center; gap: 11px; font: 500 22px/1 var(--font-disp); letter-spacing: .22em; white-space: nowrap; }
+.head__sub.is-long { letter-spacing: .12em; }
+.head__sub b { font-weight: 700; letter-spacing: .14em; color: #fff; background: var(--ink); padding: 8px 11px 6px 14px; border-radius: 999px; }
+.head__sub em {
+  font: 700 19px/1 var(--font-tc); letter-spacing: .1em; padding: 6px 9px 6px 11px;
+  background: #fff; border: 2.5px solid var(--ink); border-radius: 999px;
+}
+
+/* 圖例 */
+.legend { position: absolute; right: 0; top: 30px; width: 304px; }
+.legend__cap {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 9px 6px;
+  font: 500 14px/1 var(--font-disp); letter-spacing: .34em; color: var(--ink);
+}
+.legend__cap::after { content: ""; flex: 1; height: 2px; background: var(--ink); opacity: .5; }
+.legend__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.legend__item {
+  display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 10px 0 7px;
+  border-radius: 999px; background: rgba(255, 255, 255, .92);
+  font: 700 21px/1 var(--font-tc); white-space: nowrap;
+}
+.legend__item i { flex: none; width: 33px; height: 33px; }
+
+/* ───────── 日曆板（場記板造型） ───────── */
+.board {
+  position: absolute; left: 40px; top: 240px; width: 992px; height: 700px;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border: 3px solid var(--ink); border-radius: 30px;
+  box-shadow: 9px 9px 0 var(--sky-4);
+}
+.board__strip {
+  flex: none; height: 22px; border-bottom: 3px solid var(--ink);
+  background: repeating-linear-gradient(118deg, var(--ink) 0 27px, #fff 27px 54px);
+}
+.board__week {
+  flex: none; height: 42px; padding: 0 10px;
+  display: grid; grid-template-columns: repeat(7, 1fr); align-items: center;
+  border-bottom: 2px solid var(--sky-2);
+}
+.board__week span { display: flex; justify-content: center; align-items: baseline; gap: 7px; font: 700 22px/1 var(--font-tc); }
+.board__week small { font: 500 13px/1 var(--font-disp); letter-spacing: .2em; color: var(--ink-2); }
+.board__week .is-sun, .board__week .is-sun small { color: var(--pink-deep); }
+.board__week .is-sat, .board__week .is-sat small { color: var(--sat); }
+
+.board__days { flex: 1; min-height: 0; padding: 0 10px 8px; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; }
+.day { position: relative; min-width: 0; min-height: 0; border-left: 2px dotted var(--sky-2); border-top: 2px dotted var(--sky-2); }
+.day:nth-child(7n + 1) { border-left: 0; }
+.day:nth-child(-n + 7) { border-top: 0; }
+.day__in {
+  position: absolute; inset: 4px; border-radius: 13px; padding: 3px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.day__top { flex: none; display: flex; justify-content: space-between; align-items: flex-start; height: 30px; }
+.day__num { font: 600 29px/30px var(--font-num); padding-left: 5px; }
+.day.is-sun .day__num, .day.is-off .day__num { color: var(--pink-deep); }
+.day.is-sat .day__num { color: var(--sat); }
+.day.is-out .day__num { color: var(--ink-3); opacity: .7; font-weight: 500; }
+.day__note { font: 700 15px/1 var(--font-tc); color: var(--pink-deep); padding: 8px 5px 0 0; white-space: nowrap; }
+
+/* 格子裡的一行：一部作品 */
+.line {
+  flex: none; display: flex; align-items: center; gap: 3px; min-width: 0; height: 24px; padding: 0 5px 0 3px;
+  border-radius: 8px; background: color-mix(in srgb, var(--c) 24%, #fff);
+}
+.stamp {
+  flex: none; width: 19px; height: 19px; border-radius: 6px; background: var(--c);
+  font: 700 13px/19px var(--font-tc); text-align: center; color: var(--ink);
+}
+.line__t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 18px/24px var(--font-tc); }
+/* 名稱太長、折成兩行的那一行（前面多掛 .board 是為了蓋過下面六列月份的固定高度） */
+.board .line.is-wrap { height: auto; align-items: flex-start; padding-top: 2px; padding-bottom: 2px; }
+.board .line.is-wrap .stamp { margin-top: 2px; }
+.board .line.is-wrap .line__t {
+  white-space: normal; text-overflow: clip; line-height: 22px; word-break: break-all; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+/* 名稱裡有空格（例如「夜行列車 第二季」）：優先在空格的地方折行 */
+.board .line.is-wrap.has-space .line__t { word-break: keep-all; overflow-wrap: anywhere; text-wrap: wrap; }
+.line.is-break .line__t { color: var(--ink-2); }
+.line--more { background: none; justify-content: flex-end; height: 18px; padding-right: 4px; font: 700 14px/1 var(--font-tc); color: var(--ink-2); }
+
+/* 重點日：深藍外框＋錯位色塊＋星星 */
+.day.is-key { z-index: 1; }
+.day.is-key .day__in { background: var(--c-soft); box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px var(--c); }
+.day.is-key .line { background: #fff; }
+.day__star { position: absolute; right: -6px; top: -9px; width: 28px; height: 28px; transform: rotate(12deg); --c: var(--yellow); }
+.day.is-key .day__note { padding-right: 22px; }
+
+/* 六列的月份：格子變矮，字跟著收一點 */
+.rows-6 .day__in { inset: 3px; padding: 2px 3px; gap: 2px; }
+.rows-6 .day__top { height: 25px; }
+.rows-6 .day__num { font-size: 25px; line-height: 25px; }
+.rows-6 .day__note { font-size: 14px; padding-top: 6px; }
+.rows-6 .line { height: 21px; border-radius: 7px; }
+.rows-6 .line__t { font-size: 17px; line-height: 21px; }
+.rows-6 .line.is-wrap { padding-top: 1px; padding-bottom: 1px; }
+.rows-6 .line.is-wrap .line__t { line-height: 20px; }
+.rows-6 .stamp { width: 17px; height: 17px; border-radius: 5px; font-size: 12px; line-height: 17px; }
+.rows-6 .line--more { height: 16px; font-size: 13px; }
+.rows-6 .day__star { width: 25px; height: 25px; top: -8px; }
+
+/* ───────── 本月注目（票根造型） ───────── */
+.picks { position: absolute; left: 40px; top: 958px; width: 544px; }
+.picks__head { display: flex; align-items: flex-end; gap: 14px; height: 52px; margin-bottom: 10px; }
+.picks__head em {
+  position: relative; z-index: 0; font: 400 58px/0.86 var(--font-script); color: var(--pink-deep);
+  transform: rotate(-5deg); transform-origin: left bottom; white-space: nowrap; padding-right: 4px;
+}
+.picks__head em::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: #fff; -webkit-text-stroke: 10px #fff; }
+.picks__head b { font: 700 29px/1 var(--font-tc); letter-spacing: .08em; padding-bottom: 5px; }
+.picks__head::after { content: ""; flex: 1; margin-bottom: 13px; border-top: 4px dotted var(--ink); opacity: .55; }
+
+.ticket {
+  display: flex; height: 74px; margin-bottom: 10px; overflow: hidden;
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--c);
+}
+.ticket__date {
+  flex: none; width: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--c-soft); border-right: 3px dashed var(--ink);
+}
+.ticket__day { font: 700 34px/0.95 var(--font-num); letter-spacing: -.01em; }
+.ticket__wd { font: 700 15px/1 var(--font-tc); letter-spacing: .1em; }
+.ticket__wd.is-sun { color: var(--pink-deep); }
+.ticket__wd.is-sat { color: var(--sat); }
+.ticket__body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 0 12px 0 12px; }
+.ticket__ico { flex: none; width: 42px; height: 42px; }
+.ticket__txt { flex: 1; min-width: 0; }
+.ticket__title { font: 700 26px/1.15 var(--font-tc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket__meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 400 18px/1 var(--font-tc); color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.ticket__more { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ticket__time { flex: none; font: 600 17px/1 var(--font-num); letter-spacing: .04em; color: #fff; background: var(--ink); padding: 4px 8px 3px; border-radius: 7px; }
+/* 只放三筆時票根加高 */
+.picks--3 .ticket { height: 88px; margin-bottom: 16px; }
+.picks--3 .ticket__day { font-size: 40px; }
+.picks--3 .ticket__wd { font-size: 17px; }
+.picks--3 .ticket__ico { width: 48px; height: 48px; }
+.picks--3 .ticket__title { font-size: 28px; }
+.picks--3 .ticket__meta { margin-top: 6px; font-size: 20px; }
+
+/* ───────── 看板娘 ───────── */
+.mascot {
+  position: absolute; left: 577px; top: 928px; width: 543px; height: auto;
+  filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
+          drop-shadow(0 14px 16px rgba(30, 80, 150, .28));
+}
+
+/* 看板娘的一句話（直書對話框） */
+.bubble {
+  position: absolute; left: 624px; top: 1094px; padding: 15px 10px 13px;
+  writing-mode: vertical-rl; font: 700 23px/1.5 var(--font-tc); letter-spacing: .1em; white-space: nowrap;
+  background: #fff; border: 3px solid var(--ink); border-radius: 26px; box-shadow: 5px 5px 0 rgba(42, 53, 88, .16);
+}
+.bubble::after {
+  content: ""; position: absolute; right: -12px; bottom: 30px; width: 19px; height: 19px; background: #fff;
+  border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); border-bottom-right-radius: 5px;
+  transform: rotate(-45deg);
+}
+.bubble:empty { display: none; }
+
+/* ───────── 頁尾 ───────── */
+.foot {
+  position: absolute; left: 0; bottom: 0; width: 606px; height: 54px; padding: 0 56px 0 40px;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  color: #fff; background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%);
+}
+.foot i { flex: none; width: 34px; height: 34px; --ink: #fff; --c: var(--aqua); }
+.foot b { font: 600 22px/1 var(--font-num); letter-spacing: .03em; }
+.foot span { font: 400 17px/1 var(--font-tc); color: #cfe6ff; padding-left: 12px; border-left: 2px solid rgba(255, 255, 255, .35); overflow: hidden; text-overflow: ellipsis; }
+.foot__slash {
+  position: absolute; left: 588px; bottom: 0; width: 50px; height: 54px; background: var(--aqua);
+  clip-path: polygon(30px 0, 100% 0, calc(100% - 30px) 100%, 0 100%);
+}
